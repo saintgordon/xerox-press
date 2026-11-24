@@ -2,7 +2,7 @@
 
 **Authentic Saint Gordon Photocopy Filter, 3000 × 3000 Album Cover Framer & Old English Release Press — 100% In-Browser.**
 
-Live App: **https://firewallaby.github.io/xerox-press/**  
+Live App: **https://saintgordon.github.io/xerox-press/**  
 Part of the [Saint Gordon Collective](https://saintgordon.vercel.app)
 
 ---
