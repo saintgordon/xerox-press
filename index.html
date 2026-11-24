@@ -1,0 +1,718 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Xerox Press by Saint Gordon Collective — 100% in-browser photocopy filter, 3000×3000 album cover framer, and Old English cover press. Exact original dimensions or 3000×3000 lossless PNG export."
+    />
+    <title>Xerox Press — Saint Gordon Collective</title>
+    <link rel="icon" href="assets/icons/mark.svg" type="image/svg+xml" />
+    <link
+      rel="preload"
+      href="assets/fonts/OPTIEngraversOldEnglish.woff"
+      as="font"
+      type="font/woff"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="assets/fonts/UnifrakturMaguntia-Book.ttf"
+      as="font"
+      type="font/ttf"
+      crossorigin
+    />
+    <link rel="stylesheet" href="app.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to press</a>
+
+    <!-- Full-Window Drag & Drop Curtain -->
+    <div id="global-drop-curtain" class="global-drop-curtain hidden" aria-hidden="true">
+      <div class="drop-curtain-frame">
+        <span class="micro">TOOL / 003 · SAINT GORDON</span>
+        <strong>Drop Image to Load into Xerox Press</strong>
+        <span class="micro">PNG · JPEG · WEBP · GIF · BMP · AVIF</span>
+      </div>
+    </div>
+
+    <!-- Saint Gordon Collective Header -->
+    <header class="site-header">
+      <div class="header-inner">
+        <a
+          class="brand"
+          href="#main"
+          id="brand-home-link"
+          aria-label="Xerox Press by Saint Gordon Collective"
+        >
+          <img
+            src="assets/icons/mark.svg"
+            alt=""
+            width="36"
+            height="36"
+            class="brand-mark"
+          />
+          <span class="brand-text">
+            <span class="brand-name">Saint Gordon</span>
+            <span class="brand-sub">XEROX PRESS · PHOTOCOPY FILTER</span>
+          </span>
+        </a>
+
+        <nav class="header-nav" aria-label="Press status and collective links">
+          <div class="header-actions">
+            <span class="privacy-badge" id="mode-status-badge">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span>100% In-Browser</span>
+            </span>
+            <button
+              type="button"
+              id="btn-header-replace"
+              class="sg-btn sg-btn-outline sg-btn-sm hidden"
+            >
+              Replace Image
+            </button>
+            <a
+              class="header-ext-link micro"
+              href="https://saintgordon.vercel.app"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Collective ↗
+            </a>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main" class="app-main">
+      <!-- Editorial Header Meta -->
+      <div class="hero-meta micro">
+        <span>TOOL / 003 · PHOTOCOPY PRESS</span>
+        <span>SAINT GORDON / XEROX PRESS</span>
+      </div>
+
+      <!-- Editorial Hero Band -->
+      <section class="hero-band" id="hero-band" aria-labelledby="page-heading">
+        <div class="hero-title-col">
+          <h1 id="page-heading" class="page-wordmark">
+            Xerox Press
+            <span>PHOTOCOPY FILTER &amp; COVER PRESS</span>
+          </h1>
+        </div>
+        <div class="hero-copy-col">
+          <p class="hero-lead">
+            Authentic midtone-gated 1-bit toner grain, direct from the Saint Gordon studio press.
+          </p>
+          <p class="hero-sub">
+            Drop or paste any photograph for live photocopy thresholding, lossless export at your
+            exact original pixel dimensions or 3000 × 3000 px album cover framing, and optional Old
+            English release typography — processed 100% inside your browser with zero uploads.
+          </p>
+        </div>
+      </section>
+
+      <!-- Hidden Universal Image File Input -->
+      <input
+        type="file"
+        id="file-upload-input"
+        accept="image/*,.png,.jpg,.jpeg,.webp,.gif,.bmp,.avif"
+        class="sr-only"
+      />
+
+      <!-- ================= UPLOAD DROPZONE (INITIAL VIEW) ================= -->
+      <section
+        id="upload-section"
+        class="sg-card dropzone-card"
+        role="region"
+        aria-label="Upload source image"
+      >
+        <div class="dropzone-body" id="dropzone-click-target" tabindex="0" role="button" aria-label="Select an image to load into Xerox Press">
+          <span class="micro dropzone-kicker">001 / SOURCE PHOTOGRAPH</span>
+          <h2 class="dropzone-heading">Drag &amp; Drop, Pick, or Paste Any Image</h2>
+          <p class="dropzone-formats">
+            Supports <code>PNG</code>, <code>JPEG</code>, <code>WebP</code>, <code>GIF</code>,
+            <code>BMP</code>, and <code>AVIF</code>. Press <kbd>⌘V</kbd> / <kbd>Ctrl+V</kbd>
+            anywhere to paste directly from your clipboard.
+          </p>
+
+          <div class="dropzone-buttons">
+            <button type="button" id="btn-select-file" class="sg-btn sg-btn-ink">
+              Select Image File
+            </button>
+            <button type="button" id="btn-load-sample" class="sg-btn sg-btn-outline">
+              Load Studio Sample
+            </button>
+          </div>
+        </div>
+
+        <div class="dropzone-toolbar">
+          <div class="dropzone-specs micro">
+            <span>✳ EXACT ORIGINAL DIMENSIONS OR 3000 × 3000 COVER</span>
+            <span>✳ ZERO UPLOADS · PURE CLIENT-SIDE CANVAS</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= ACTIVE XEROX STUDIO WORKBENCH ================= -->
+      <section id="studio-workspace" class="studio-workspace hidden" aria-label="Xerox Press Studio">
+        <!-- LEFT COLUMN: DARK HARDWARE PREVIEW DECK -->
+        <div class="studio-preview-col">
+          <div class="studio-deck" id="studio-deck" data-state="active">
+            <div class="deck-head">
+              <div class="deck-id">
+                <span class="deck-led" aria-hidden="true"></span>
+                <span class="deck-label">XEROX DECK // LIVE PROOF</span>
+                <span class="deck-sub-id" id="deck-dim-readout">3000 × 3000 PX</span>
+              </div>
+              <div class="deck-head-right">
+                <span class="deck-state" id="deck-state-pill">XEROX ON</span>
+              </div>
+            </div>
+
+            <!-- Interactive Live Canvas Proof Stage -->
+            <div class="proof-stage-outer" id="proof-stage-outer">
+              <div class="proof-stage-frame" id="proof-stage-frame">
+                <canvas
+                  id="preview-canvas"
+                  width="800"
+                  height="800"
+                  aria-label="Live Xerox Press image preview"
+                ></canvas>
+
+                <!-- Pan Framing Grid (shown softly while dragging in 3000x3000 mode) -->
+                <div class="pan-guides" id="pan-guides" aria-hidden="true">
+                  <span class="guide-v guide-v-1"></span>
+                  <span class="guide-v guide-v-2"></span>
+                  <span class="guide-h guide-h-1"></span>
+                  <span class="guide-h guide-h-2"></span>
+                </div>
+
+                <!-- Peek Original Badge -->
+                <div id="peek-badge" class="peek-badge micro hidden" aria-hidden="true">
+                  ORIGINAL SOURCE
+                </div>
+
+                <!-- Before / After Split Compare Overlay -->
+                <div id="compare-overlay" class="compare-overlay hidden">
+                  <span class="compare-tag compare-tag-left micro">ORIGINAL</span>
+                  <span id="compare-tag-right" class="compare-tag compare-tag-right micro">XEROX</span>
+                  <div
+                    id="compare-divider"
+                    class="compare-divider"
+                    role="slider"
+                    tabindex="0"
+                    aria-label="Before and after split compare position"
+                    aria-valuemin="0"
+                    aria-valuemax="100"
+                    aria-valuenow="50"
+                  >
+                    <span class="compare-line" aria-hidden="true"></span>
+                    <span class="compare-handle" aria-hidden="true">◂ ▸</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Stage Hint -->
+            <div class="deck-hint-row micro" id="deck-stage-hint">
+              <span id="stage-interaction-hint">HOLD SPACE TO COMPARE ORIGINAL · DRAG TO PAN IN 3000×3000 MODE</span>
+              <span id="deck-seed-readout">SEED #1337</span>
+            </div>
+
+            <!-- Preview Deck Action Bar -->
+            <div class="deck-controls-bar">
+              <div class="deck-btn-group">
+                <button
+                  type="button"
+                  id="btn-hold-compare"
+                  class="deck-pill-btn"
+                  title="Hold to view original photo (Space)"
+                >
+                  Hold to Compare Original <kbd>Space</kbd>
+                </button>
+                <button
+                  type="button"
+                  id="btn-toggle-split"
+                  class="deck-pill-btn"
+                  aria-pressed="false"
+                  title="Toggle vertical before/after split wipe (C)"
+                >
+                  Split Wipe <kbd>C</kbd>
+                </button>
+              </div>
+              <div class="deck-btn-group">
+                <button
+                  type="button"
+                  id="btn-deck-reroll"
+                  class="deck-pill-btn"
+                  title="Generate a new toner grain pattern (R)"
+                >
+                  ↻ Re-Roll Grain <kbd>R</kbd>
+                </button>
+              </div>
+            </div>
+
+            <!-- Source Image Metadata Strip -->
+            <div class="deck-meta-strip">
+              <div class="deck-meta-item">
+                <span class="micro deck-meta-label">SOURCE FILE</span>
+                <strong id="meta-filename" class="deck-meta-val text-truncate">—</strong>
+              </div>
+              <div class="deck-meta-item">
+                <span class="micro deck-meta-label">ORIGINAL PIXELS</span>
+                <strong id="meta-dimensions" class="deck-meta-val">—</strong>
+              </div>
+              <div class="deck-meta-item">
+                <span class="micro deck-meta-label">ASPECT</span>
+                <strong id="meta-aspect" class="deck-meta-val">—</strong>
+              </div>
+              <div class="deck-meta-item">
+                <span class="micro deck-meta-label">FILE SIZE</span>
+                <strong id="meta-filesize" class="deck-meta-val">—</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN: CONTROLS & EXPORT PRESS -->
+        <div class="studio-controls-col">
+          <!-- CARD 1: OUTPUT DIMENSIONS & FRAMING -->
+          <section class="sg-card control-card" aria-labelledby="heading-dimensions">
+            <div class="card-head">
+              <div>
+                <span class="micro card-kicker">001 / OUTPUT DIMENSIONS</span>
+                <h2 id="heading-dimensions" class="card-title">Canvas Size &amp; Framing</h2>
+              </div>
+              <span class="sg-stamp-badge micro" id="badge-output-dims">—</span>
+            </div>
+
+            <div class="dim-mode-grid" id="dim-mode-selector" role="radiogroup" aria-label="Export dimension mode">
+              <button
+                type="button"
+                class="dim-mode-btn active"
+                data-dim-mode="original"
+                role="radio"
+                aria-checked="true"
+              >
+                <span class="dim-mode-title">Match Original Dimensions</span>
+                <span class="dim-mode-sub micro" id="dim-original-label">EXACT SOURCE PIXELS · ZERO CROP</span>
+              </button>
+              <button
+                type="button"
+                class="dim-mode-btn"
+                data-dim-mode="square3000"
+                role="radio"
+                aria-checked="false"
+              >
+                <span class="dim-mode-title">3000 × 3000 px</span>
+                <span class="dim-mode-sub micro">ALBUM COVER · 1:1 DISTRIBUTION MASTER</span>
+              </button>
+            </div>
+
+            <!-- Framing / Crop Controls (shown when 3000x3000 is active) -->
+            <div id="framing-controls-panel" class="framing-panel hidden">
+              <div class="control-group">
+                <div class="control-label-row">
+                  <span class="micro control-label">Crop Anchor</span>
+                  <span class="micro control-meta" id="orientation-hint">PORTRAIT PHOTO</span>
+                </div>
+                <div class="anchor-grid" id="crop-anchor-group" role="group" aria-label="3000x3000 crop anchor presets">
+                  <button type="button" class="anchor-btn active" data-anchor="center">Center</button>
+                  <button type="button" class="anchor-btn" data-anchor="upper">Upper</button>
+                  <button type="button" class="anchor-btn" data-anchor="top">Top</button>
+                  <button type="button" class="anchor-btn" data-anchor="bottom">Bottom</button>
+                  <button type="button" class="anchor-btn" data-anchor="left">Left</button>
+                  <button type="button" class="anchor-btn" data-anchor="right">Right</button>
+                </div>
+              </div>
+
+              <div class="control-group">
+                <div class="control-label-row">
+                  <label for="slider-zoom" class="micro control-label">Crop Zoom</label>
+                  <strong id="readout-zoom" class="micro control-value">1.00×</strong>
+                </div>
+                <div class="slider-row">
+                  <input
+                    type="range"
+                    id="slider-zoom"
+                    class="sg-range"
+                    min="1"
+                    max="2.5"
+                    step="0.01"
+                    value="1"
+                  />
+                  <button type="button" id="btn-reset-framing" class="sg-btn sg-btn-outline sg-btn-sm">
+                    Reset Framing
+                  </button>
+                </div>
+                <p class="field-hint">
+                  Click and drag directly on the preview image to pan inside the 3000 × 3000 square.
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <!-- CARD 2: XEROX PHOTOCOPY ENGINE -->
+          <section class="sg-card control-card" aria-labelledby="heading-xerox">
+            <div class="card-head">
+              <div>
+                <span class="micro card-kicker">002 / PHOTOCOPY DSP ENGINE</span>
+                <h2 id="heading-xerox" class="card-title">Xerox Toner &amp; Threshold</h2>
+              </div>
+              <label class="sg-toggle" for="toggle-xerox-enabled">
+                <input type="checkbox" id="toggle-xerox-enabled" class="sr-only" checked />
+                <span class="sg-toggle-track" aria-hidden="true"></span>
+                <span class="sg-toggle-text micro" id="xerox-toggle-label">ON</span>
+              </label>
+            </div>
+
+            <div id="xerox-controls-body" class="xerox-controls-body">
+              <!-- Presets -->
+              <div class="control-group">
+                <span class="micro control-label">Photocopy Presets</span>
+                <div class="preset-grid" id="xerox-preset-group" role="group" aria-label="Xerox presets">
+                  <button type="button" class="preset-btn active" data-preset="standard">
+                    <span class="preset-name">Standard</span>
+                    <span class="preset-sub micro">T105 · G60</span>
+                  </button>
+                  <button type="button" class="preset-btn" data-preset="lighter">
+                    <span class="preset-name">Lighter</span>
+                    <span class="preset-sub micro">T85 · G55</span>
+                  </button>
+                  <button type="button" class="preset-btn" data-preset="darker">
+                    <span class="preset-name">Darker</span>
+                    <span class="preset-sub micro">T128 · G65</span>
+                  </button>
+                  <button type="button" class="preset-btn" data-preset="heavy-toner">
+                    <span class="preset-name">Heavy Toner</span>
+                    <span class="preset-sub micro">T148 · G95</span>
+                  </button>
+                  <button type="button" class="preset-btn" data-preset="high-key-zine">
+                    <span class="preset-name">High-Key Zine</span>
+                    <span class="preset-sub micro">T72 · G45</span>
+                  </button>
+                </div>
+                <p class="field-hint" id="preset-description">
+                  Exact Saint Gordon covermaker photocopy balance (T 105 · G 60).
+                </p>
+              </div>
+
+              <!-- Render Mode -->
+              <div class="control-group">
+                <span class="micro control-label">Render Mode</span>
+                <div class="seg-group seg-group-full" id="render-mode-group" role="group" aria-label="Photocopy render mode">
+                  <button type="button" class="seg-btn active" data-render-mode="binary">
+                    1-Bit Xerox
+                  </button>
+                  <button type="button" class="seg-btn" data-render-mode="tritone">
+                    Soft 2-Tone Gray
+                  </button>
+                  <button type="button" class="seg-btn" data-render-mode="halftone">
+                    Bayer Halftone
+                  </button>
+                </div>
+              </div>
+
+              <!-- Sliders -->
+              <div class="sliders-grid">
+                <div class="control-group">
+                  <div class="control-label-row">
+                    <label for="slider-threshold" class="micro control-label">Threshold</label>
+                    <strong id="readout-threshold" class="micro control-value">105 / 255</strong>
+                  </div>
+                  <input
+                    type="range"
+                    id="slider-threshold"
+                    class="sg-range"
+                    min="20"
+                    max="235"
+                    step="1"
+                    value="105"
+                  />
+                </div>
+
+                <div class="control-group">
+                  <div class="control-label-row">
+                    <label for="slider-grain" class="micro control-label">Toner Grain (Midtone-Gated)</label>
+                    <strong id="readout-grain" class="micro control-value">60</strong>
+                  </div>
+                  <input
+                    type="range"
+                    id="slider-grain"
+                    class="sg-range"
+                    min="0"
+                    max="150"
+                    step="1"
+                    value="60"
+                  />
+                </div>
+
+                <div class="control-group">
+                  <div class="control-label-row">
+                    <label for="slider-exposure" class="micro control-label">Pre-Exposure</label>
+                    <strong id="readout-exposure" class="micro control-value">0.00</strong>
+                  </div>
+                  <input
+                    type="range"
+                    id="slider-exposure"
+                    class="sg-range"
+                    min="-0.35"
+                    max="0.35"
+                    step="0.01"
+                    value="0"
+                  />
+                </div>
+
+                <div class="control-group">
+                  <div class="control-label-row">
+                    <label for="slider-contrast" class="micro control-label">Pre-Contrast</label>
+                    <strong id="readout-contrast" class="micro control-value">1.00×</strong>
+                  </div>
+                  <input
+                    type="range"
+                    id="slider-contrast"
+                    class="sg-range"
+                    min="0.5"
+                    max="2"
+                    step="0.02"
+                    value="1"
+                  />
+                </div>
+              </div>
+
+              <!-- Paper / Ink Palette -->
+              <div class="control-group">
+                <span class="micro control-label">Paper &amp; Ink Palette</span>
+                <div class="palette-grid" id="palette-group" role="group" aria-label="Paper and ink palette">
+                  <button type="button" class="palette-btn active" data-palette="pure">
+                    <span class="palette-swatch swatch-pure" aria-hidden="true"></span>
+                    <span>Pure Mono</span>
+                  </button>
+                  <button type="button" class="palette-btn" data-palette="relic">
+                    <span class="palette-swatch swatch-relic" aria-hidden="true"></span>
+                    <span>Relic Paper</span>
+                  </button>
+                  <button type="button" class="palette-btn" data-palette="inverted">
+                    <span class="palette-swatch swatch-inverted" aria-hidden="true"></span>
+                    <span>Inverted</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Optional Photocopy Artifacts -->
+              <div class="control-group">
+                <span class="micro control-label">Copier Artifacts (Optional)</span>
+                <div class="artifacts-row">
+                  <label class="sg-toggle" for="toggle-roller-streak">
+                    <input type="checkbox" id="toggle-roller-streak" class="sr-only" />
+                    <span class="sg-toggle-track" aria-hidden="true"></span>
+                    <span class="sg-toggle-text">Roller Streak</span>
+                  </label>
+                  <label class="sg-toggle" for="toggle-edge-vignette">
+                    <input type="checkbox" id="toggle-edge-vignette" class="sr-only" />
+                    <span class="sg-toggle-track" aria-hidden="true"></span>
+                    <span class="sg-toggle-text">Paper Edge Vignette</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="inline-actions-row">
+                <button type="button" id="btn-reroll-grain" class="sg-btn sg-btn-outline sg-btn-sm">
+                  ↻ Re-Roll Grain
+                </button>
+                <button type="button" id="btn-reset-xerox" class="sg-btn sg-btn-ghost sg-btn-sm">
+                  Reset to Standard
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- CARD 3: OPTIONAL OLD ENGLISH COVER TYPOGRAPHY -->
+          <section class="sg-card control-card" aria-labelledby="heading-typography">
+            <div class="card-head card-head-tight">
+              <div>
+                <span class="micro card-kicker">003 / RELEASE COVER PRESS</span>
+                <h2 id="heading-typography" class="card-title">Old English Cover Text</h2>
+              </div>
+              <label class="sg-toggle" for="toggle-cover-text">
+                <input type="checkbox" id="toggle-cover-text" class="sr-only" />
+                <span class="sg-toggle-track" aria-hidden="true"></span>
+                <span class="sg-toggle-text micro" id="cover-text-toggle-label">OFF</span>
+              </label>
+            </div>
+            <p class="field-hint drawer-subhint">
+              Add Old English Cover Text (Optional) — matched top title (7.2% margin) &amp; bottom
+              artist stack (5.2% margin) with two-pass crisp outlines.
+            </p>
+
+            <div id="typography-drawer" class="typography-drawer hidden">
+              <div class="typo-inputs-grid">
+                <div class="control-group">
+                  <label for="input-cover-title" class="micro control-label">Release Title (Top)</label>
+                  <input
+                    type="text"
+                    id="input-cover-title"
+                    class="sg-input"
+                    placeholder="e.g. STREET LIGHTS"
+                    maxlength="80"
+                  />
+                </div>
+
+                <div class="control-group">
+                  <label for="input-cover-artist" class="micro control-label">Artist Line(s) — Newline to Stack</label>
+                  <textarea
+                    id="input-cover-artist"
+                    class="sg-input sg-textarea"
+                    rows="2"
+                    placeholder="SAINT GORDON"
+                    maxlength="140"
+                  >SAINT GORDON</textarea>
+                </div>
+              </div>
+
+              <div class="typo-row-split">
+                <label class="sg-toggle" for="toggle-cover-uppercase">
+                  <input type="checkbox" id="toggle-cover-uppercase" class="sr-only" checked />
+                  <span class="sg-toggle-track" aria-hidden="true"></span>
+                  <span class="sg-toggle-text">Force Uppercase</span>
+                </label>
+
+                <button type="button" id="btn-auto-contrast-style" class="sg-btn sg-btn-outline sg-btn-sm">
+                  Auto-Pick Contrast Style
+                </button>
+              </div>
+
+              <div class="control-group">
+                <span class="micro control-label">Old English Typeface</span>
+                <div class="seg-group seg-group-full" id="cover-font-group" role="group" aria-label="Old English font">
+                  <button type="button" class="seg-btn active" data-font="engravers">
+                    Engravers Old English
+                  </button>
+                  <button type="button" class="seg-btn" data-font="unifraktur">
+                    Unifraktur Maguntia
+                  </button>
+                </div>
+              </div>
+
+              <div class="control-group">
+                <span class="micro control-label">Matched Text Style (Top Matches Bottom)</span>
+                <div class="style-grid" id="cover-style-group" role="group" aria-label="Cover text style">
+                  <button type="button" class="seg-btn active" data-text-style="white-outline">
+                    White + Black Outline
+                  </button>
+                  <button type="button" class="seg-btn" data-text-style="black-outline">
+                    Black + White Outline
+                  </button>
+                  <button type="button" class="seg-btn" data-text-style="solid-white">
+                    Solid White
+                  </button>
+                  <button type="button" class="seg-btn" data-text-style="solid-black">
+                    Solid Black
+                  </button>
+                </div>
+              </div>
+
+              <div class="control-group" id="outline-weight-group-wrap">
+                <span class="micro control-label">Outline Weight</span>
+                <div class="seg-group seg-group-full" id="outline-weight-group" role="group" aria-label="Outline stroke weight">
+                  <button type="button" class="seg-btn" data-outline="thin">Thin</button>
+                  <button type="button" class="seg-btn active" data-outline="normal">Normal</button>
+                  <button type="button" class="seg-btn" data-outline="thick">Thick</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- CARD 4: FULL-RESOLUTION EXPORT PRESS -->
+          <section class="sg-card export-card" aria-labelledby="heading-export">
+            <div class="card-head">
+              <div>
+                <span class="micro card-kicker">004 / FINAL PRESS &amp; DOWNLOAD</span>
+                <h2 id="heading-export" class="card-title">Full-Resolution Export</h2>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <span class="micro control-label">Export Format</span>
+              <div class="seg-group seg-group-full" id="export-format-group" role="group" aria-label="Export file format">
+                <button type="button" class="seg-btn active" data-format="image/png">
+                  Lossless PNG (Default)
+                </button>
+                <button type="button" class="seg-btn" data-format="image/jpeg">
+                  High-Quality JPEG (95%)
+                </button>
+              </div>
+            </div>
+
+            <div class="export-summary micro" id="export-summary-readout">
+              READY · EXACT PIXEL EXPORT
+            </div>
+
+            <!-- Chunked Export Progress Bar -->
+            <div id="export-progress-wrap" class="progress-wrap hidden" aria-live="polite">
+              <div class="progress-meta micro">
+                <span id="export-progress-text">Pressing full-resolution master...</span>
+                <span id="export-progress-pct">0%</span>
+              </div>
+              <div class="progress-track">
+                <div id="export-progress-bar" class="progress-fill"></div>
+              </div>
+            </div>
+
+            <div class="export-actions-stack">
+              <button type="button" id="btn-export-primary" class="paper-button export-paper-btn">
+                <span id="btn-export-label">Export PNG</span>
+                <span aria-hidden="true">↓</span>
+              </button>
+
+              <button
+                type="button"
+                id="btn-export-clean"
+                class="sg-btn sg-btn-outline hidden"
+              >
+                Save Clean (No Text) Copy ↓
+              </button>
+
+              <button
+                type="button"
+                id="btn-replace-image"
+                class="sg-btn sg-btn-ghost sg-btn-sm"
+              >
+                Load Different Image
+              </button>
+            </div>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <!-- Saint Gordon Collective Footer -->
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <div class="footer-brand">Saint Gordon Collective</div>
+        <div class="footer-nav">
+          <a href="https://saintgordon.vercel.app" target="_blank" rel="noopener noreferrer">
+            Saint Gordon Home ↗
+          </a>
+          <a href="https://saintgordon.vercel.app/collection.html" target="_blank" rel="noopener noreferrer">
+            The Collection ↗
+          </a>
+          <a href="https://github.com/Firewallaby/xerox-press" target="_blank" rel="noopener noreferrer">
+            Xerox Press on GitHub ↗
+          </a>
+        </div>
+        <div class="footer-meta micro">
+          <span>© <span id="footer-year">2026</span> SAINT GORDON COLLECTIVE</span>
+          <span>INDEPENDENT SOUND. IMPERFECT BY DESIGN.</span>
+          <span>100% CLIENT-SIDE CANVAS ENGINE</span>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Global Toast Notifications -->
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+    <script type="module" src="js/app.js"></script>
+  </body>
+</html>
