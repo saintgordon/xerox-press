@@ -1336,8 +1336,18 @@ function init() {
   updateTypographyUI();
   updateCompareUI();
 
-  // Proactively warm up Old English webfonts in the background
-  ensureCoverFontsLoaded();
+  // Sync any browser-restored text values and pre-warm Old English webfonts
+  if (els.inputCoverTitle) {
+    state.typography.title = els.inputCoverTitle.value;
+  }
+  if (els.inputCoverArtist) {
+    state.typography.artist = els.inputCoverArtist.value;
+  }
+  ensureCoverFontsLoaded().then(() => {
+    if (state.source && state.typography.enabled) {
+      scheduleRender({ compose: true });
+    }
+  });
 
   // Recompute preview resolution if viewport crosses mobile/desktop threshold
   let resizeTimer = 0;

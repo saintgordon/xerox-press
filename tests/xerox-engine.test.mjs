@@ -20,6 +20,7 @@ import {
   formatAspectRatio,
   formatFileSize,
 } from "../js/xerox-engine.js";
+import { renderCoverTypography } from "../js/typography.js";
 
 function makeSolidRgba(width, height, r, g, b, a = 255) {
   const data = new Uint8ClampedArray(width * height * 4);
@@ -467,4 +468,149 @@ test("formatAspectRatio and formatFileSize format readable editorial strings", (
   assert.equal(formatFileSize(512), "512 B");
   assert.equal(formatFileSize(1536), "1.5 KB");
   assert.equal(formatFileSize(2 * 1024 * 1024), "2.00 MB");
+});
+
+/* ==========================================================================
+   7. COVER TYPOGRAPHY TRUE-CENTER ALIGNMENT
+   ========================================================================== */
+
+function createMockCanvas2dContext() {
+  const stack = [];
+  const state = {
+    font: "10px sans-serif",
+    textAlign: "start",
+    textBaseline: "alphabetic",
+    lineWidth: 1,
+    fillStyle: "#000",
+    strokeStyle: "#000",
+    lineJoin: "miter",
+    lineCap: "butt",
+    miterLimit: 10,
+  };
+  const drawn = [];
+
+  const getFontPx = () => {
+    const m = /(\d+(?:\.\d+)?)px/.exec(state.font);
+    return m ? Number(m[1]) : 16;
+  };
+
+  const computeGlyphExtent = (text) => {
+    const px = getFontPx();
+    const width = String(text).length * px * 0.62;
+    // Slight intentional glyph asymmetry (+1.5 left, -1.5 right from geometric center)
+    const half = width * 0.5;
+    return { width, leftFromCenter: half + 1.5, rightFromCenter: Math.max(1, half - 1.5) };
+  };
+
+  return {
+    drawn,
+    set font(v) { state.font = v; },
+    get font() { return state.font; },
+    set textAlign(v) { state.textAlign = v; },
+    get textAlign() { return state.textAlign; },
+    set textBaseline(v) { state.textBaseline = v; },
+    get textBaseline() { return state.textBaseline; },
+    set lineWidth(v) { state.lineWidth = v; },
+    get lineWidth() { return state.lineWidth; },
+    set fillStyle(v) { state.fillStyle = v; },
+    get fillStyle() { return state.fillStyle; },
+    set strokeStyle(v) { state.strokeStyle = v; },
+    get strokeStyle() { return state.strokeStyle; },
+    set lineJoin(v) { state.lineJoin = v; },
+    get lineJoin() { return state.lineJoin; },
+    set lineCap(v) { state.lineCap = v; },
+    get lineCap() { return state.lineCap; },
+    set miterLimit(v) { state.miterLimit = v; },
+    get miterLimit() { return state.miterLimit; },
+    save() {
+      stack.push({ ...state });
+    },
+    restore() {
+      const prev = stack.pop();
+      if (prev) Object.assign(state, prev);
+    },
+    measureText(text) {
+      const { width, leftFromCenter, rightFromCenter } = computeGlyphExtent(text);
+      const px = getFontPx();
+      // Accurate HTML5 Canvas TextMetrics behavior depending on textAlign!
+      let actualBoundingBoxLeft;
+      let actualBoundingBoxRight;
+      if (state.textAlign === "center") {
+        actualBoundingBoxLeft = leftFromCenter;
+        actualBoundingBoxRight = rightFromCenter;
+      } else if (state.textAlign === "right" || state.textAlign === "end") {
+        actualBoundingBoxLeft = width - 1;
+        actualBoundingBoxRight = 1;
+      } else {
+        // start / left default
+        actualBoundingBoxLeft = 1;
+        actualBoundingBoxRight = width - 1;
+      }
+      return {
+        width,
+        actualBoundingBoxLeft,
+        actualBoundingBoxRight,
+        actualBoundingBoxAscent: px * 0.72,
+        actualBoundingBoxDescent: px * 0.16,
+      };
+    },
+    strokeText() {},
+    fillText(text, x, y) {
+      const { leftFromCenter, rightFromCenter } = computeGlyphExtent(text);
+      const leftEdge =
+        state.textAlign === "center"
+          ? x - leftFromCenter
+          : state.textAlign === "right" || state.textAlign === "end"
+            ? x - (leftFromCenter + rightFromCenter)
+            : x;
+      const rightEdge = leftEdge + leftFromCenter + rightFromCenter;
+      drawn.push({
+        text,
+        x,
+        y,
+        textAlign: state.textAlign,
+        leftEdge,
+        rightEdge,
+        visualCenterX: (leftEdge + rightEdge) * 0.5,
+      });
+    },
+  };
+}
+
+test("renderCoverTypography centers both top title and bottom artist in the exact visual middle for any length", () => {
+  const width = 1200;
+  const height = 1500;
+  const titles = [
+    "A",
+    "STREET LIGHTS",
+    "NIGHT WALKING DOWN THE LONG DARK STREET AT MIDNIGHT",
+  ];
+  const artists = [
+    "SAINT GORDON",
+    "SAINT GORDON AND FRIENDS LIVE AT THE WAREHOUSE\nFEATURING GUESTS",
+  ];
+
+  for (const title of titles) {
+    for (const artist of artists) {
+      const ctx = createMockCanvas2dContext();
+      assert.equal(ctx.textAlign, "start");
+      renderCoverTypography(ctx, width, height, {
+        enabled: true,
+        title,
+        artist,
+      });
+      assert.ok(ctx.drawn.length >= 2, "Expected both title and artist lines rendered");
+      for (const item of ctx.drawn) {
+        assert.equal(item.textAlign, "center");
+        assert.ok(
+          Math.abs(item.visualCenterX - width * 0.5) < 0.01,
+          `Expected "${item.text}" visualCenterX=${item.visualCenterX} to equal ${width * 0.5}`
+        );
+        assert.ok(item.leftEdge >= width * 0.04, `Line "${item.text}" clipped left (${item.leftEdge})`);
+        assert.ok(item.rightEdge <= width * 0.96, `Line "${item.text}" clipped right (${item.rightEdge})`);
+      }
+      // Also ctx.textAlign was cleanly restored
+      assert.equal(ctx.textAlign, "start");
+    }
+  }
 });

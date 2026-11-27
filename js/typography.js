@@ -98,19 +98,24 @@ function setFont(ctx, fontSize, cssFamily) {
 
 /**
  * Measure exact visual width & inked vertical box of a line of text.
- * Uses actualBoundingBox metrics when supported with clean fallbacks.
+ * Uses centered textAlign so actualBoundingBoxLeft/Right are symmetric around
+ * the center anchor (never left-origin offsets).
  */
 function measureLineBox(ctx, text, fontSize, cssFamily, strokePx) {
+  ctx.save();
   setFont(ctx, fontSize, cssFamily);
+  ctx.textAlign = "center";
+  ctx.textBaseline = "alphabetic";
   const m = ctx.measureText(text);
+  ctx.restore();
 
   const hasBoxX =
-    typeof m.actualBoundingBoxLeft === "number" &&
-    typeof m.actualBoundingBoxRight === "number" &&
+    Number.isFinite(m.actualBoundingBoxLeft) &&
+    Number.isFinite(m.actualBoundingBoxRight) &&
     m.actualBoundingBoxLeft + m.actualBoundingBoxRight > 0;
   const hasBoxY =
-    typeof m.actualBoundingBoxAscent === "number" &&
-    typeof m.actualBoundingBoxDescent === "number" &&
+    Number.isFinite(m.actualBoundingBoxAscent) &&
+    Number.isFinite(m.actualBoundingBoxDescent) &&
     m.actualBoundingBoxAscent + m.actualBoundingBoxDescent > 0;
 
   const left = hasBoxX ? m.actualBoundingBoxLeft : m.width * 0.5;
@@ -218,7 +223,7 @@ export function renderCoverTypography(ctx, width, height, rawConfig = {}) {
   if (titleText) {
     const startPt = Math.max(16, Math.round(refSize * 0.084));
     const minSinglePt = Math.max(12, Math.round(refSize * 0.056));
-    const hardMinPt = Math.max(10, Math.round(refSize * 0.022));
+    const hardMinPt = Math.max(8, Math.round(refSize * 0.014));
 
     let singleFit = fitFontSize(
       ctx,
@@ -320,7 +325,7 @@ export function renderCoverTypography(ctx, width, height, rawConfig = {}) {
   if (artistLines.length > 0) {
     const bottomMargin = Math.round(height * 0.052); // exact 5.2% covermaker margin
     const lineGap = Math.round(refSize * 0.032); // exact 3.2% clean inked gap
-    const hardMinPt = Math.max(10, Math.round(refSize * 0.022));
+    const hardMinPt = Math.max(8, Math.round(refSize * 0.014));
 
     const fitted = artistLines.map((line, idx) => {
       const isSingle = artistLines.length === 1;
